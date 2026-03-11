@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RealScan — Детектор ИИ-контента</title>
+  <script defer src="js/main.js"></script>    <!-- AppState + DOMContentLoaded -->
+  <script defer src="js/upload.js"></script>  <!-- UploadComponent              -->
+  <script defer src="js/api.js"></script>     <!-- ApiComponent                 -->
+  <script defer src="js/scanner.js"></script> <!-- ScannerComponent             -->
+  <script defer src="js/result.js"></script>  <!-- ResultComponent              -->
+  <!-- Шрифты -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="styles/base.css"/>
+  <link rel="stylesheet" href="styles/animations.css"/>
+  <link rel="stylesheet" href="styles/header.css"/>
+  <link rel="stylesheet" href="styles/hero.css"/>
+  <link rel="stylesheet" href="styles/upload.css"/>
+  <link rel="stylesheet" href="styles/scanner.css"/>
+  <link rel="stylesheet" href="styles/result.css"/>
+  <link rel="stylesheet" href="styles/stats.css"/>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      Real<span>Scan</span>
+      <span class="logo-dot"></span>
+    </div>
+    <nav>
+      <a href="#">Главная</a>
+      <a href="#">API</a>
+      <a href="#">Как работает</a>
+      <span class="nav-badge">BETA</span>
+    </nav>
+  </header>
+  <section class="hero">
+    <div class="hero-tag">// AI CONTENT DETECTOR v2.4</div>
+    <h1>
+      <span class="glitch" data-text="Настоящее">Настоящее</span><br/>
+      или <span class="highlight">сгенерированное?</span>
+    </h1>
+    <p class="hero-sub">
+      Загрузите фото или видео. Наш алгоритм за секунды определит,
+      создан ли контент человеком или искусственным интеллектом.
+    </p>
+  </section>
+  <section class="upload-section">
+    <!-- Зона drag & drop -->
+    <div class="upload-zone" id="dropZone">
+      <div class="upload-icon">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="31" stroke="rgba(0,229,255,0.2)" stroke-width="1"/>
+          <circle cx="32" cy="32" r="24" stroke="rgba(0,229,255,0.15)" stroke-width="1" stroke-dasharray="4 4"/>
+          <path d="M32 20L32 40M24 28L32 20L40 28"
+                stroke="rgba(0,229,255,0.8)" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 44H42" stroke="rgba(0,229,255,0.4)"
+                stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Перетащите файл сюда</h3>
+      <p>или выберите с устройства</p>
+      <div class="upload-types">
+        <span class="type-chip">JPG</span>
+        <span class="type-chip">PNG</span>
+        <span class="type-chip">WEBP</span>
+        <span class="type-chip">GIF</span>
+        <span class="type-chip">MP4</span>
+        <span class="type-chip">MOV</span>
+        <span class="type-chip">WEBM</span>
+      </div>
+      <button class="upload-btn"
+              onclick="document.getElementById('fileInput').click()">
+        Выбрать файл
+      </button>
+      <input type="file" id="fileInput" accept="image/*,video/*" />
+    </div>
+
+    <!-- Превью загруженного файла -->
+    <div class="preview-area" id="previewArea">
+      <div class="preview-header">
+        <span id="fileName">file.jpg</span>
+        <button class="remove-btn" id="removeBtn">✕ Удалить</button>
+      </div>
+      <img id="previewImg" class="preview-media" src="" alt="" style="display:none"/>
+      <video id="previewVid" class="preview-media" controls style="display:none"></video>
+    </div>
+
+    <!-- Кнопка запуска анализа -->
+    <button class="analyze-btn" id="analyzeBtn" onclick="startAnalysis()">
+      ⬡ Запустить сканирование
+    </button>
+
+    <!-- Прогресс сканирования -->
+    <div class="scanning" id="scanning">
+      <div class="scan-status" id="scanStatus">ИНИЦИАЛИЗАЦИЯ СКАНЕРА...</div>
+      <div class="scan-bar-wrap">
+        <div class="scan-bar" id="scanBar"></div>
+      </div>
+      <div class="scan-steps">
+        <div class="scan-step" id="step1">ПРЕДОБРАБОТКА</div>
+        <div class="scan-step" id="step2">АНАЛИЗ АРТЕФАКТОВ</div>
+        <div class="scan-step" id="step3">НЕЙРОСЕТЬ</div>
+        <div class="scan-step" id="step4">ВЕРДИКТ</div>
+      </div>
+    </div>
+
+    <!-- Карточка результата -->
+    <div class="result-card" id="resultCard">
+      <div class="result-header" id="resultHeader">
+        <div class="verdict-icon" id="verdictIcon"></div>
+        <div class="verdict-text">
+          <h2 id="verdictTitle"></h2>
+          <p id="verdictSub"></p>
+        </div>
+        <div class="confidence-badge">
+          <div class="confidence-num" id="confidenceNum">0%</div>
+          <div class="confidence-label">Уверенность</div>
+        </div>
+      </div>
+
+      <div class="result-body">
+        <div class="metrics-grid" id="metricsGrid"></div>
+        <div class="result-tags"  id="resultTags"></div>
+      </div>
+
+      <div class="result-footer">
+        <span id="resultMeta">Обработано за 0ms · Model v2.4</span>
+        <button class="share-btn" onclick="ResultComponent.copyReport()">
+          ⊹ Скопировать отчёт
+        </button>
+      </div>
+    </div>
+
+  </section>
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num" id="statChecked">1,247,849</div>
+      <div class="stat-label">Проверено файлов</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">98.3%</div>
+      <div class="stat-label">Точность модели</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">1.2s</div>
+      <div class="stat-label">Среднее время анализа</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">43</div>
+      <div class="stat-label">Детектируемых моделей</div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS-->
+  <section class="how-section fade-in">
+    <div class="section-label">// Алгоритм</div>
+    <div class="section-title">Как это работает</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-title">Загрузка и предобработка</div>
+        <div class="step-desc">
+          Файл декодируется и нормализуется. Извлекаются метаданные
+          EXIF и анализируются паттерны сжатия.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-title">Детекция артефактов</div>
+        <div class="step-desc">
+          Алгоритм ищет характерные следы генеративных моделей:
+          GAN-артефакты, аномальные текстуры, несоответствия частот.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-title">Нейросетевой классификатор</div>
+        <div class="step-desc">
+          Специализированная CNN анализирует 128+ признаков и выдаёт
+          вероятность AI-генерации с доверительным интервалом.
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <span>© 2025 RealScan · AI Detection Engine</span>
+    <span>
+      Версия 2.4.1 ·
+      <span style="color:var(--green)">●</span> Система онлайн
+    </span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+/* ============================================================
+   SCANNER — прогресс-бар и шаги сканирования
+   ============================================================ */
+
+.scanning {
+  display: none;
+  margin-top: 16px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.scan-status {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.scan-bar-wrap {
+  background: var(--border);
+  border-radius: 4px;
+  height: 4px;
+  overflow: hidden;
+  margin: 16px 0 12px;
+}
+
+.scan-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width 0.2s ease;
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.scan-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  gap: 8px;
+}
+
+.scan-step {
+  flex: 1;
+  padding: 8px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.scan-step.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0,229,255,0.06);
+}
+
+.scan-step.done {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(57,255,20,0.04);
+}
